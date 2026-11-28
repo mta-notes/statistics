@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 76 440 214" width="440" height="214" style="max-width:100%">
+<defs>
+<pattern id="dw-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="4"/>
+</pattern>
+<marker id="dw-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0 0 L10 5 L0 10 Z" fill="#2f6feb"/>
+</marker>
+<marker id="dw-al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0 0 L10 5 L0 10 Z" fill="#e07a1f"/>
+</marker>
+</defs>
+<g font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">
+<g>
+<rect x="64" y="90" width="16" height="175" rx="3" fill="url(#dw-hatch)" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="480" y="90" width="16" height="175" rx="3" fill="url(#dw-hatch)" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="72" y="284" font-size="13" fill="#94a3b8">קיר</text>
+<text x="488" y="284" font-size="13" fill="#94a3b8">קיר</text>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="2">
+<rect x="96" y="148" width="64" height="64" rx="10"/>
+<rect x="172" y="148" width="64" height="64" rx="10"/>
+<rect x="248" y="148" width="64" height="64" rx="10"/>
+<rect x="324" y="148" width="64" height="64" rx="10"/>
+<rect x="400" y="148" width="64" height="64" rx="10"/>
+</g>
+<g font-size="32" font-weight="700" fill="#7c3aed">
+<text x="128" y="192">1</text>
+<text x="204" y="192">2</text>
+<text x="280" y="192">3</text>
+<text x="356" y="192">4</text>
+<text x="432" y="192">5</text>
+</g>
+<g fill="none" stroke="#2f6feb" stroke-width="2.5" stroke-linecap="round" marker-end="url(#dw-ar)">
+<path d="M136 148 Q166 80 196 148"/>
+<path d="M212 148 Q242 80 272 148"/>
+<path d="M288 148 Q318 80 348 148"/>
+<path d="M364 148 Q394 80 424 148"/>
+</g>
+<g font-size="17" font-weight="700" fill="#2f6feb">
+<text x="166" y="108">1</text>
+<text x="242" y="108">½</text>
+<text x="318" y="108">½</text>
+<text x="394" y="108">½</text>
+</g>
+<g fill="none" stroke="#e07a1f" stroke-width="2.5" stroke-linecap="round" marker-end="url(#dw-al)">
+<path d="M196 212 Q166 280 136 212"/>
+<path d="M272 212 Q242 280 212 212"/>
+<path d="M348 212 Q318 280 288 212"/>
+<path d="M424 212 Q394 280 364 212"/>
+</g>
+<g font-size="17" font-weight="700" fill="#e07a1f">
+<text x="166" y="266">½</text>
+<text x="242" y="266">½</text>
+<text x="318" y="266">½</text>
+<text x="394" y="266">1</text>
+</g>
+</g>
+</svg>

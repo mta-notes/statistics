@@ -1,0 +1,66 @@
+// עיצוב לקורס הזה בלבד. נטען אחרי theme/custom.scss של הבסיס.
+
+// ---------------------------------------------------------------- טבלאות ההשוואה (stats-table)
+// הטבלאות בסטטיסטיקה תיאורית כתובות ב-HTML, עם עמודת קטגוריה מאוחדת (rowspan).
+
+.stats-table-container {
+  overflow-x: auto;
+  margin-block: 1.25rem;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+
+  & th,
+  & td {
+    border: 1px solid var(--lightgray);
+    padding: 0.45rem 0.7rem;
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  & thead th {
+    background: var(--highlight);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  & th.sub-header {
+    background: transparent;
+    border-block-start-color: transparent;
+    border-inline-start-color: transparent;
+  }
+
+  & td.vertical-category {
+    background: var(--highlight);
+    font-weight: 700;
+    text-align: center;
+    width: 2.5rem;
+    padding-inline: 0.3rem;
+  }
+
+  & .vertical-text {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    margin-inline: auto;
+    white-space: nowrap;
+  }
+
+  & td.check-mark {
+    text-align: center;
+    color: #16a34a;
+    font-weight: 700;
+    font-size: 1.1rem;
+
+    &.muted {
+      color: var(--gray);
+      font-weight: 400;
+    }
+  }
+}
+
+:root[saved-theme="dark"] .stats-table td.check-mark:not(.muted) {
+  color: #4ade80;
+}

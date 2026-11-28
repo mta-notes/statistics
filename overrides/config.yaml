@@ -1,0 +1,10 @@
+# מתמזג לתוך quartz.config.yaml של הבסיס (plugins ממוזג לפי source).
+plugins:
+  # תיבות ההבלטה של Callout Studio: הצבעים והאייקונים, וגם תיבות השורה
+  # ([!שאלה], [!תשובה]) שבלעדיו מוצגות כטקסט. ההגדרות שלו בעמוד
+  # content/callout-studio-quartz.md, ש-scripts/import-notes.mjs מעתיק מהכספת.
+  - source: "github:Callout-Studio/quartz"
+    enabled: true
+  # בין העמודים כמעט אין קישורים, אז הגרף לא מוסיף כלום.
+  - source: "@quartz-community/graph"
+    enabled: false
