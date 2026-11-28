@@ -53,6 +53,11 @@ const LECTURES = [
     pages: ["01-parametric-to-nonparametric", "02-wilcoxon", "03-sign-test", "04-mann-whitney"] },
   { file: "10 - ", dir: "10-chi-square", title: "מבחן אי־תלות וטיב התאמה",
     pages: ["01-goodness-of-fit", "02-independence"] },
+  // כל פרק כאן משלים הרצאה אחרת (7 עד 10) עם אותן דוגמאות, בקוד.
+  { file: "11 - ", dir: "11-python", title: "פייתון",
+    pages: ["01-normal-distribution", "02-t-tests", "03-nonparametric-tests", "04-chi-square"] },
+  { file: "12 ", dir: "12-exam-review", title: "חזרה לקראת המבחן",
+    pages: ["01-exam-review"] },
 ]
 
 // כותרות זמניות שלא צריכות להגיע לאתר.
@@ -214,14 +219,20 @@ function obsidianOnly(body) {
     .replace(/\\(begin|end)\{multline\*?\}/g, "\\$1{gather*}")
 }
 
-// [[#כותרת|טקסט]] ו-[[#דוגמה 3|טקסט]] מצביעים לקובץ ההרצאה כולו. אחרי הפיצול,
-// קישור לעמוד אחר מקבל את הכתובת שלו.
-function fixLinks(body, lecture, chapter) {
+// [[#כותרת|טקסט]] ו-[[#דוגמה 3|טקסט]] מצביעים לקובץ ההרצאה כולו, ו-[[8 - מבחני טי#דוגמה 2]]
+// לקובץ של הרצאה אחרת. אחרי הפיצול, כל קישור מקבל את הכתובת של העמוד שבו הכותרת נמצאת.
+function fixLinks(body, current, chapter) {
   return body.replace(/(!?)\[\[([^\]|#]*)(#[^\]|]+)?(\|[^\]]*)?\]\]/g, (all, embed, target, anchor, alias = "") => {
     if (embed) return all
-    if (target) {
-      problems.push(`${chapter.slug}: קישור לקובץ אחר, ${all}`)
-      return all
+    let lecture = current
+    if (target.trim()) {
+      lecture = lectures.find((l) => l.source.replace(/\.md$/, "") === target.trim())
+      if (!lecture) {
+        problems.push(`${chapter.slug}: קישור לקובץ שלא באתר, ${all}`)
+        return alias ? alias.slice(1) : target
+      }
+      // קישור להרצאה כולה: לעמוד הראשון שלה.
+      if (!anchor) return `[[${lecture.chapters[0].slug}${alias || `|${lecture.title}`}]]`
     }
     const text = anchor.slice(1)
     const ex = text.match(/^דוגמה\s+(\d+)/)
