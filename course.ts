@@ -9,6 +9,9 @@ const site = await createSite({
   name: "סטטיסטיקה מכוונת למידה",
   repository,
   baseUrl: "mta-notes.github.io/statistics",
+  // גרף עמודות, על ורוד.
+  icon: "chart-column",
+  color: "#be185d",
 
   hero: {
     eyebrow: "תמלול ההרצאות, סמסטר ב' 2026",
