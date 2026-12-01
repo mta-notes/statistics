@@ -3,16 +3,33 @@
 //   node scripts/import-notes.mjs [תיקיית הכספת]
 //
 // ברירת המחדל לכספת היא NOTES_DIR, ואם הוא לא מוגדר, המיקום ב-OneDrive.
-// הסקריפט מוחק ובונה מחדש את התיקיות של ההרצאות ואת content/images, ולא נוגע
-// ב-content/index.md. מריצים אותו שוב אחרי כל שינוי בסיכומים.
+// הסקריפט מוחק ובונה מחדש את כל התיקיות שב-content/ (העמודים ו-images), ולא נוגע
+// ב-content/index.md. לכן את content/ לא עורכים ביד: עורכים בכספת ומייבאים מחדש.
 //
-// מה הוא עושה לכל הרצאה:
-//   - מדלג על מה שלפני הפרק הראשון: עמוד השער, תוכן העניינים, הקרדיט ואינדקס השאלות;
-//   - מפצל לעמוד לכל כותרת # (פרק). הכותרת הופכת ל-title, ושם ההרצאה ל-group;
-//   - מחליף כל "#### דוגמה N" בעוגן בלתי נראה (id="ex-N"), ורושם את הדוגמאות
+// מה בכספת: כל הרצאה היא נושא, תיקייה "א - שם ההרצאה" (האות היא מקום ההרצאה בקורס,
+// א = 1), וכל פרק בהרצאה הוא חלק, קובץ "GG - שם הפרק.md" בתיקייה של ההרצאה. G הוא
+// המספר של החלק בכל הקורס: הוא ממשיך מהחלק האחרון של ההרצאה הקודמת ולא מתחיל מחדש בכל
+// הרצאה, כי האתר מסדר את העמודים לפי שם העמוד ללא התיקייה. כל חלק נפתח במאפיינים
+//
+//   ---
+//   publish: true
+//   url: central-limit-theorem/05-the-theorem
+//   ---
+//   # חלק 5: משפט הגבול המרכזי
+//
+// וחלק עם publish: true הופך לעמוד בכתובת url: שם ההרצאה באנגלית (בלי מספר), ואחריו המספר
+// של החלק בכל הקורס ושם העמוד. הסקריפט בודק שהמספר הזה הוא המספר של החלק, ושסדר הכתובות הוא
+// הסדר בקורס, ומזהיר כשהמספר שהאתר יציג לעמוד לא יוצא המספר של החלק (כשחלק שלפניו עוד לא
+// פורסם). את שאר התיקיות והקבצים בכספת (שיעורי בית, דף נוסחאות וכו') הוא לא קורא.
+//
+// מה הוא עושה לכל חלק שמתפרסם:
+//   - כותרת החלק ("# חלק G: שם") הופכת ל-title, ושם ההרצאה (בלי האות) ל-group;
+//   - נותן לכל "#### דוגמה N" את ה-id הקבוע ex-N (ex-N-2 להופעה השנייה), ורושם את הדוגמאות
 //     ב-exercises בראש העמוד. הרכיב Exercises של הבסיס מציג אותן בעמודה הצדדית;
-//   - מתקן קישורים פנימיים ([[#כותרת]], [[#דוגמה 3]]) כך שיצביעו לעמוד הנכון;
-//   - מעתיק את התמונות שהעמודים מציגים ל-content/images.
+//   - מתקן את הקישורים ([[#כותרת]], [[#דוגמה 3]], [[ז - שם ההרצאה/17 - שם החלק#כותרת]]) כך
+//     שיצביעו לעמוד הנכון. קישור לחלק שעוד לא באתר נשאר טקסט, ויהפוך לקישור כשהחלק יתפרסם;
+//   - מעתיק את התמונות שהעמודים מציגים (מ-img/ בכספת) ל-content/images, ואת ההגדרות של
+//     Callout Studio.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
@@ -27,92 +44,133 @@ const vault = resolve(
       "Library/CloudStorage/OneDrive-Personal/Computer Science/ת ארכיון קורסים/סטטיסטיקה מכוונת למידה/Learning Oriented Statistics BOOK",
     ),
 )
-const lecturesDir = join(vault, "א תמלול הרצאות")
 const content = join(here, "content")
 
-// ההרצאות שבאתר, לפי הסדר. file: תחילת שם הקובץ בכספת. pages: כתובת לכל פרק (#), לפי הסדר.
-const LECTURES = [
-  { file: "1 - ", dir: "01-probability-review", title: "חזרה על הסתברות",
-    pages: ["01-probability-basics", "02-discrete-random-variables", "03-continuous-random-variables"] },
-  { file: "2 - ", dir: "02-normal-distribution", title: "התפלגות נורמלית ומשפט הגבול המרכזי",
-    pages: ["01-normal-distribution", "02-central-limit-theorem"] },
-  { file: "3 - ", dir: "03-stochastic-processes", title: "מבוא לתהליכים סטוכסטיים",
-    pages: ["01-stochastic-processes", "02-markov-chains", "03-classifying-states"] },
-  { file: "4 - ", dir: "04-hidden-markov-models", title: "שרשראות מרקוב נסתרות",
-    pages: ["01-hidden-markov-models", "02-algorithms"] },
-  { file: "5 - ", dir: "05-descriptive-statistics", title: "סטטיסטיקה תיאורית",
-    pages: ["01-introduction", "02-fine-print", "03-variable-types", "04-distribution-shapes"] },
-  { file: "6 ", dir: "06-hypothesis-testing", title: "מושגים בסיסיים בבדיקת השערות",
-    pages: ["01-statistical-inference", "02-hypothesis-testing"] },
-  { file: "7 - ", dir: "07-testing-the-mean", title: "בדיקת השערות על התוחלת",
-    pages: ["01-where-we-are", "02-known-variance", "03-confidence-intervals"] },
-  { file: "8 - ", dir: "08-t-tests", title: "מבחני טי",
-    // "# 0 תזכורת" נכנס לתחילת הפרק הראשון.
-    pages: ["01-one-sample", "02-comparing-means", "03-confidence-interval-for-difference"] },
-  { file: "9 - ", dir: "09-nonparametric-tests", title: "מבחנים א־פרמטריים",
-    pages: ["01-parametric-to-nonparametric", "02-wilcoxon", "03-sign-test", "04-mann-whitney"] },
-  { file: "10 - ", dir: "10-chi-square", title: "מבחן אי־תלות וטיב התאמה",
-    pages: ["01-goodness-of-fit", "02-independence"] },
-  // כל פרק כאן משלים הרצאה אחרת (7 עד 10) עם אותן דוגמאות, בקוד.
-  { file: "11 - ", dir: "11-python", title: "פייתון",
-    pages: ["01-normal-distribution", "02-t-tests", "03-nonparametric-tests", "04-chi-square"] },
-  { file: "12 ", dir: "12-exam-review", title: "חזרה לקראת המבחן",
-    pages: ["01-exam-review"] },
-]
+const problems = [] // מונעים פרסום: הסקריפט יוצא עם קוד 1
+const warnings = [] // רק לידיעה
+const pending = new Set() // חלקים שיש אליהם קישורים, אבל הם עוד לא באתר
+const images = new Set()
 
 // כותרות זמניות שלא צריכות להגיע לאתר.
 const PLACEHOLDER_HEADINGS = new Set(["חסר כותרת"])
 
-const files = readdirSync(lecturesDir).filter((name) => name.endsWith(".md"))
-const problems = []
-const images = new Set()
+// ---------------------------------------------------------------- הקורס בכספת
 
-// ---------------------------------------------------------------- קריאה ופיצול
+const isFence = (line) => line.match(/^((?:>\s?)*)\s*(`{3,}|~{3,})/)
+const URL_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*\/[a-z0-9]+(-[a-z0-9]+)*$/
+// ההרצאות בכספת הן תיקיות "א - שם", "ב - שם" וכן הלאה: האות היא מקום ההרצאה בקורס (א = 1).
+const LETTERS = "אבגדהוזחטיכלמנסעפצקרשת"
 
-const lectures = LECTURES.map((lecture) => {
-  const name = files.find((f) => f.startsWith(lecture.file) || f.startsWith(lecture.file.replace(" - ", " – ")))
-  if (!name) throw new Error(`לא נמצא קובץ להרצאה ${lecture.file}`)
-  const text = readFileSync(join(lecturesDir, name), "utf8").replace(/\r\n/g, "\n")
-  return { ...lecture, source: name, chapters: splitChapters(text, name) }
-})
-
-function splitChapters(text, name) {
-  const lines = text.split("\n")
-  const chapters = []
-  let fence = null
-  let current = null
-  for (const line of lines) {
-    const marker = line.match(/^\s*(`{3,}|~{3,})/)
-    if (marker) {
-      if (!fence) fence = marker[1]
-      else if (line.trim().startsWith(fence)) fence = null
-    }
-    const heading = !fence && line.match(/^# (\d+)\.?\s+(.+?)\s*$/)
-    if (heading) {
-      current = { number: heading[1], title: heading[2], lines: [] }
-      chapters.push(current)
-    } else if (current) {
-      current.lines.push(line)
-    }
-  }
-  if (chapters.length === 0) problems.push(`${name}: לא נמצאו פרקים`)
-  return chapters
+if (!existsSync(vault)) {
+  console.error(`אין כספת ב-${vault}. הגדירו NOTES_DIR או העבירו את התיקייה כארגומנט.`)
+  process.exit(1)
 }
 
-for (const lecture of lectures) {
-  // פרק 0 (תזכורת) מצטרף לפרק שאחריו, ככותרת ##.
-  const zero = lecture.chapters.findIndex((c) => c.number === "0")
-  if (zero !== -1 && lecture.chapters[zero + 1]) {
-    const [intro] = lecture.chapters.splice(zero, 1)
-    lecture.chapters[zero].lines.unshift(`## ${intro.title}`, ...intro.lines)
+// כל ההרצאות וכל החלקים שבכספת, לפי הסדר בקורס, גם אלה שלא מתפרסמים: קישור לחלק שלא
+// מתפרסם צריך לדעת שהחלק קיים.
+const book = readdirSync(vault, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name.match(/^([א-ת]) - (.+)$/))
+  .filter(Boolean)
+  .map((m) => ({ folder: m[0], letter: m[1], n: LETTERS.indexOf(m[1]) + 1, title: m[2].trim() }))
+  .sort((a, b) => a.n - b.n)
+  .map((topic) => ({
+    ...topic,
+    chapters: readdirSync(join(vault, topic.folder))
+      .map((name) => name.match(/^(\d+) - (.+)\.md$/))
+      .filter(Boolean)
+      .sort((a, b) => Number(a[1]) - Number(b[1]))
+      .map((m) => readPart(topic, m)),
+  }))
+
+for (const [i, topic] of book.entries()) {
+  if (topic.n < 1) problems.push(`${topic.folder}: האות ${topic.letter} לא ברשימת האותיות של ההרצאות`)
+  if (i && book[i - 1].n === topic.n) problems.push(`שתי הרצאות עם האות ${topic.letter}: ${book[i - 1].folder} ו-${topic.folder}`)
+}
+
+function readPart(topic, m) {
+  const file = m[0]
+  const where = `${topic.folder}/${file}`
+  let lines = readFileSync(join(vault, topic.folder, file), "utf8").replace(/\r\n/g, "\n").split("\n")
+
+  // המאפיינים: "key: value" בכל שורה, בין שתי שורות "---".
+  const props = {}
+  if (lines[0].trim() === "---") {
+    const end = lines.findIndex((line, i) => i > 0 && line.trim() === "---")
+    if (end === -1) {
+      problems.push(`${where}: בלוק המאפיינים (---) לא נסגר`)
+    } else {
+      for (const line of lines.slice(1, end)) {
+        const p = line.match(/^([\w-]+):\s*(.*?)\s*$/)
+        if (p) props[p[1]] = p[2].replace(/^(["'])(.*)\1$/, "$2")
+      }
+      lines = lines.slice(end + 1)
+    }
   }
-  if (lecture.chapters.length !== lecture.pages.length) {
-    throw new Error(
-      `${lecture.source}: ${lecture.chapters.length} פרקים, אבל ${lecture.pages.length} כתובות ב-LECTURES. עדכנו את הרשימה.`,
-    )
+  if (props.publish !== undefined && props.publish !== "true" && props.publish !== "false") {
+    problems.push(`${where}: publish צריך להיות true או false, ולא "${props.publish}"`)
   }
-  lecture.chapters.forEach((chapter, i) => {
-    chapter.slug = `${lecture.dir}/${lecture.pages[i]}`
+  const publish = props.publish === "true"
+  if (publish && !URL_PATTERN.test(props.url ?? "")) {
+    problems.push(`${where}: publish: true, אבל url ${props.url ? `"${props.url}" לא תקין` : "חסר"} (צריך <הרצאה>/<עמוד>, באנגלית ובאותיות קטנות)`)
+  }
+
+  const first = lines.findIndex((line) => line.trim() !== "")
+  const heading = lines[first]?.match(/^# חלק (\d+):\s*(.+?)\s*$/)
+  let title = m[2]
+  if (heading) {
+    title = heading[2]
+    lines = lines.slice(first + 1)
+    if (Number(heading[1]) !== Number(m[1])) problems.push(`${where}: הכותרת היא "חלק ${heading[1]}", והקובץ ממוספר ${Number(m[1])}`)
+  } else {
+    problems.push(`${where}: השורה הראשונה אחרי המאפיינים היא לא "# חלק ${Number(m[1])}: ..."`)
+  }
+  return {
+    part: Number(m[1]),
+    file: file.replace(/\.md$/, ""),
+    heading: heading?.[0].slice(2),
+    title,
+    description: props.description,
+    published: publish && URL_PATTERN.test(props.url ?? ""),
+    slug: props.url,
+    lines,
+  }
+}
+
+// מה שמתפרסם: החלקים עם publish: true, בהרצאות שיש בהן לפחות חלק אחד כזה. אלה אותם
+// אובייקטים כמו ב-book, כך ש-fixLinks יכול להשוות ביניהם.
+const topics = book
+  .map((topic) => ({ ...topic, chapters: topic.chapters.filter((chapter) => chapter.published) }))
+  .filter((topic) => topic.chapters.length)
+
+// בלי חלקים לפרסום לא נוגעים ב-content/: כספת לא נכונה או ריקה לא אמורה לרוקן את האתר.
+if (topics.length === 0) {
+  console.error(`לא נמצא אף חלק עם publish: true ב-${vault}. הכספת לא נקראה כמו שצריך? content/ לא שונה.`)
+  console.error(`(הצורה: תיקיות "א - שם ההרצאה", ובהן קבצים "01 - שם החלק.md" עם publish: true במאפיינים.)`)
+  for (const p of problems) console.error(`  - ${p}`)
+  process.exit(1)
+}
+
+// האתר מסדר את העמודים לפי שם העמוד, החלק שאחרי ה-/ ב-url (כמו localeCompare עם numeric,
+// ב-theme/components/chapters.ts), וממספר אותם 01, 02, 03... לפי הסדר.
+{
+  const pages = topics.flatMap((topic) => topic.chapters)
+  const name = (slug) => slug.split("/").pop()
+  const order = (a, b) => name(a).localeCompare(name(b), "en", { numeric: true, sensitivity: "base" })
+  for (const page of pages) {
+    if (!name(page.slug).startsWith(`${String(page.part).padStart(2, "0")}-`)) {
+      problems.push(`חלק ${page.part} (${page.slug}): שם העמוד ב-url צריך להתחיל במספר החלק, ${String(page.part).padStart(2, "0")}-`)
+    }
+  }
+  for (let i = 1; i < pages.length; i++) {
+    const [before, after] = [pages[i - 1], pages[i]]
+    if (order(before.slug, after.slug) === 0) problems.push(`שני חלקים עם אותו url, ${after.slug}: חלק ${before.part} וחלק ${after.part}`)
+    else if (order(before.slug, after.slug) > 0) {
+      problems.push(`האתר יציג את חלק ${after.part} (${after.slug}) לפני חלק ${before.part} (${before.slug}): המספר ב-url צריך לבוא אחרי זה של החלק שלפניו`)
+    }
+  }
+  pages.forEach((page, i) => {
+    if (i + 1 !== page.part) warnings.push(`חלק ${page.part} (${page.slug}) יוצג באתר כעמוד ${String(i + 1).padStart(2, "0")}, כי לא כל החלקים שלפניו פורסמו`)
   })
 }
 
@@ -121,13 +179,10 @@ for (const lecture of lectures) {
 // Obsidian משמיט מקישור לכותרת סימנים כמו ":" ו-"?", אז משווים בלעדיהם.
 const normal = (s) => s.replace(/[:?!,"'׳״]/g, "").replace(/\s+/g, " ").trim()
 
-for (const lecture of lectures) {
-  lecture.headings = new Map() // טקסט כותרת → slug של העמוד
-  lecture.examples = new Map() // "3" → { slug, id } של ההופעה הראשונה
-  for (const chapter of lecture.chapters) {
-    for (const text of [`${chapter.number} ${chapter.title}`, `${chapter.number}. ${chapter.title}`]) {
-      lecture.headings.set(normal(text), { slug: chapter.slug, chapter: true })
-    }
+for (const topic of topics) {
+  for (const chapter of topic.chapters) {
+    chapter.headings = new Map() // טקסט כותרת → הכותרת כמו שהיא
+    chapter.examples = new Map() // "3" → id של ההופעה הראשונה בחלק
     chapter.exercises = []
     const counts = new Map()
     let fence = null
@@ -149,11 +204,12 @@ for (const lecture of lectures) {
         counts.set(n, seen + 1)
         const id = seen === 0 ? `ex-${n}` : `ex-${n}-${seen + 1}`
         chapter.exercises.push({ n, id, ...(note ? { note } : {}), ...(continued ? { continued: true } : {}) })
-        if (!lecture.examples.has(n)) lecture.examples.set(n, { slug: chapter.slug, id })
-        return `<span class="hd-exercise-anchor" id="${id}"></span>`
+        if (!chapter.examples.has(n)) chapter.examples.set(n, id)
+        // הכותרת נשארת בטקסט, עם id קבוע שהכפתור בעמודה הצדדית והקישורים מצביעים אליו.
+        return `<h4 class="hd-exercise" id="${id}">${h[2].replace(/\s+/g, " ")}</h4>`
       }
       if (PLACEHOLDER_HEADINGS.has(h[2].replace(/^[\d.a-z]+\s+/, ""))) return ""
-      lecture.headings.set(normal(h[2]), { slug: chapter.slug, text: h[2] })
+      chapter.headings.set(normal(h[2]), h[2])
       return line
     })
   }
@@ -161,27 +217,25 @@ for (const lecture of lectures) {
 
 // ---------------------------------------------------------------- כתיבת העמודים
 
-for (const lecture of lectures) rmSync(join(content, lecture.dir), { recursive: true, force: true })
-rmSync(join(content, "images"), { recursive: true, force: true })
+// כל תיקייה ב-content/ נוצרת כאן (עמודים ו-images), כך שחלק שהפסיק להתפרסם נמחק מהאתר.
+for (const entry of readdirSync(content, { withFileTypes: true })) {
+  if (entry.isDirectory()) rmSync(join(content, entry.name), { recursive: true, force: true })
+}
 
 const yamlString = (s) => JSON.stringify(s)
 
-for (const lecture of lectures) {
-  mkdirSync(join(content, lecture.dir), { recursive: true })
-  for (const chapter of lecture.chapters) {
+for (const topic of topics) {
+  for (const chapter of topic.chapters) {
+    mkdirSync(dirname(join(content, `${chapter.slug}.md`)), { recursive: true })
     let body = chapter.lines.join("\n")
     body = compactHtml(body)
     body = obsidianOnly(body)
-    body = fixLinks(body, lecture, chapter)
+    body = outsideCode(body, (text) => fixLinks(text, topic, chapter))
     body = collectImages(body)
     body = body.replace(/\n{3,}/g, "\n\n").trim()
 
-    const front = [
-      "---",
-      `title: ${yamlString(chapter.title)}`,
-      `group: ${yamlString(lecture.title)}`,
-      `lecture: ${lectures.indexOf(lecture) + 1}`,
-    ]
+    const front = ["---", `title: ${yamlString(chapter.title)}`, `group: ${yamlString(topic.title)}`, `topic: ${topic.n}`]
+    if (chapter.description) front.push(`description: ${yamlString(chapter.description)}`)
     if (chapter.exercises.length) {
       front.push("exercises:")
       for (const ex of chapter.exercises) {
@@ -214,47 +268,75 @@ function compactHtml(body) {
 //   - הסביבה multline של MathJax, שאין ב-KaTeX: gather* הכי קרובה אליה.
 function obsidianOnly(body) {
   return body
-    .replace(/^((?:>\s*)+\[![^\]]+\][+-]?)[ \t\u00a0]+$/gm, "$1")
-    .replace(/^((?:>\s*)+\[![^\]]+\][+-]?)\u00a0+/gm, "$1 ")
+    .replace(/^((?:>\s*)+\[![^\]]+\][+-]?)[ \t ]+$/gm, "$1")
+    .replace(/^((?:>\s*)+\[![^\]]+\][+-]?) +/gm, "$1 ")
     .replace(/\\(begin|end)\{multline\*?\}/g, "\\$1{gather*}")
 }
 
-// [[#כותרת|טקסט]] ו-[[#דוגמה 3|טקסט]] מצביעים לקובץ ההרצאה כולו, ו-[[8 - מבחני טי#דוגמה 2]]
-// לקובץ של הרצאה אחרת. אחרי הפיצול, כל קישור מקבל את הכתובת של העמוד שבו הכותרת נמצאת.
-function fixLinks(body, current, chapter) {
-  return body.replace(/(!?)\[\[([^\]|#]*)(#[^\]|]+)?(\|[^\]]*)?\]\]/g, (all, embed, target, anchor, alias = "") => {
+// מפעיל fn רק על הטקסט שמחוץ לבלוקי קוד ולקוד בתוך שורה, כדי ש-[[...]] בקוד (למשל
+// מטריצה ב-numpy) יישאר כמו שהוא.
+function outsideCode(body, fn) {
+  const out = []
+  let fence = null
+  for (const line of body.split("\n")) {
+    const marker = isFence(line)
+    if (marker) {
+      if (!fence) fence = marker[2]
+      else if (line.replace(/^(?:>\s?)*\s*/, "").startsWith(fence)) fence = null
+      out.push(line)
+      continue
+    }
+    if (fence) out.push(line)
+    else out.push(line.split(/(`[^`]*`)/).map((part, i) => (i % 2 ? part : fn(part))).join(""))
+  }
+  return out.join("\n")
+}
+
+// [[#כותרת|טקסט]] ו-[[#דוגמה 3|טקסט]] מצביעים לחלק עצמו, ו-[[ז - שם ההרצאה/17 - שם החלק#דוגמה 2]]
+// לחלק אחר. כל קישור מקבל את הכתובת של העמוד באתר, ואת הכותרת כמו שהיא כתובה בו.
+function fixLinks(text, topic, chapter) {
+  return text.replace(/(!?)\[\[([^\]|#]*)(#[^\]|]+)?((?:\\?\|)[^\]]*)?\]\]/g, (all, embed, target, anchor, alias) => {
     if (embed) return all
-    let lecture = current
-    if (target.trim()) {
-      lecture = lectures.find((l) => l.source.replace(/\.md$/, "") === target.trim())
-      if (!lecture) {
-        problems.push(`${chapter.slug}: קישור לקובץ שלא באתר, ${all}`)
-        return alias ? alias.slice(1) : target
+    // בתוך טבלה כותבים [[...\|...]]: ה-\ נשאר צמוד לטקסט שלפני ה-|.
+    const bar = alias?.startsWith("\\|") ? "\\|" : "|"
+    const shown = alias ? alias.slice(bar.length) : undefined
+    target = target.trim().replace(/\\$/, "")
+    anchor = anchor?.slice(1).replace(/\\$/, "").trim()
+
+    let page = chapter
+    if (target) {
+      const [folder, file] = target.includes("/") ? target.split("/") : [topic.folder, target]
+      page = book.find((t) => t.folder === folder.trim())?.chapters.find((c) => c.file === file.trim())
+      if (!page) {
+        problems.push(`${chapter.slug}: קישור לחלק שלא קיים בכספת, ${all}`)
+        return shown ?? anchor ?? file
       }
-      // קישור להרצאה כולה: לעמוד הראשון שלה.
-      if (!anchor) return `[[${lecture.chapters[0].slug}${alias || `|${lecture.title}`}]]`
+      if (!page.published) {
+        pending.add(`${folder.trim()}/${page.file}`)
+        return shown ?? anchor ?? file
+      }
     }
-    const text = anchor.slice(1)
-    const ex = text.match(/^דוגמה\s+(\d+)/)
+    if (!anchor || (page.heading && normal(anchor) === normal(page.heading))) {
+      if (page === chapter && !target) problems.push(`${chapter.slug}: קישור ריק, ${all}`)
+      return `[[${page.slug}${bar}${shown ?? page.title}]]`
+    }
+    const where = page === chapter ? "" : page.slug
+    const ex = anchor.match(/^דוגמה\s+(\d+)/)
     if (ex) {
-      const found = lecture.examples.get(ex[1])
-      if (!found) {
-        problems.push(`${chapter.slug}: אין דוגמה ${ex[1]} ב-${lecture.source}, ${all}`)
-        return alias ? alias.slice(1) : text
+      const id = page.examples.get(ex[1])
+      if (!id) {
+        problems.push(`${chapter.slug}: אין דוגמה ${ex[1]} ב-${page.slug}, ${all}`)
+        return shown ?? anchor
       }
-      const page = found.slug === chapter.slug ? "" : found.slug
-      return `[[${page}#${found.id}${alias || `|${text}`}]]`
+      return `[[${where}#${id}${bar}${shown ?? anchor}]]`
     }
-    const found = lecture.headings.get(normal(text))
-    if (!found) {
+    const heading = page.headings.get(normal(anchor))
+    if (!heading) {
       // קישור שבור גם ב-Obsidian: נשאר רק הטקסט.
       problems.push(`${chapter.slug}: לא נמצאה הכותרת, ${all}`)
-      return alias ? alias.slice(1) : text
+      return shown ?? anchor
     }
-    // קישור לפרק עצמו (כותרת #) הוא קישור לעמוד.
-    if (found.chapter) return `[[${found.slug}${alias || `|${text}`}]]`
-    const page = found.slug === chapter.slug ? "" : found.slug
-    return `[[${page}#${found.text}${alias || `|${text}`}]]`
+    return `[[${where}#${heading}${bar}${shown ?? anchor}]]`
   })
 }
 
@@ -275,10 +357,19 @@ const studio = join(vault, "callout-studio-quartz.md")
 if (existsSync(studio)) copyFileSync(studio, join(content, "callout-studio-quartz.md"))
 else problems.push("לא נמצא callout-studio-quartz.md בכספת: תיבות ההבלטה יוצגו כטקסט")
 
-const pages = lectures.reduce((sum, l) => sum + l.chapters.length, 0)
-const exercises = lectures.reduce((sum, l) => sum + l.chapters.reduce((s, c) => s + c.exercises.length, 0), 0)
-console.log(`יובאו ${lectures.length} הרצאות: ${pages} עמודים, ${exercises} דוגמאות, ${images.size} תמונות.`)
+const pages = topics.reduce((sum, t) => sum + t.chapters.length, 0)
+const exercises = topics.reduce((sum, t) => sum + t.chapters.reduce((s, c) => s + c.exercises.length, 0), 0)
+console.log(`יובאו ${topics.length} הרצאות: ${pages} עמודים, ${exercises} דוגמאות, ${images.size} תמונות.`)
+if (pending.size) {
+  console.log(`\nקישורים לחלקים שעוד לא באתר נשארו טקסט (יהפכו לקישורים כשהחלקים יתפרסמו):`)
+  for (const name of [...pending].sort((a, b) => a.localeCompare(b, "he", { numeric: true }))) console.log(`  - ${name}`)
+}
+if (warnings.length) {
+  console.log(`\nלידיעה:`)
+  for (const w of warnings) console.log(`  - ${w}`)
+}
 if (problems.length) {
   console.log(`\n${problems.length} דברים לבדוק:`)
   for (const p of problems) console.log(`  - ${p}`)
+  process.exitCode = 1
 }
