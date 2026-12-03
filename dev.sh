@@ -2,7 +2,7 @@
 # תצוגה מקומית של הקורס: http://localhost:8080 (או PORT=…).
 #
 #   ./dev.sh                              עם הבסיס מ-GitHub (נמשך ל-.theme/)
-#   THEME_DIR=../quartz-hebrew ./dev.sh   עם עותק מקומי של הבסיס, כדי לערוך אותו
+#   THEME_DIR=../course-kit ./dev.sh   עם עותק מקומי של הבסיס, כדי לערוך אותו
 #
 # בלי THEME_DIR, הבסיס נמשך ל-.theme/ בענף או בתג שב-theme-version.txt, ומתעדכן
 # בכל הרצה. עם THEME_DIR, משתמשים בתיקייה הזו כמו שהיא ולא נוגעים בה.
@@ -11,7 +11,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 theme="${THEME_DIR:-}"
 if [[ -z "$theme" ]]; then
   theme="$here/.theme"
-  repo="${THEME_REPO:-https://github.com/mta-notes/quartz-hebrew.git}"
+  repo="${THEME_REPO:-https://github.com/mta-notes/course-kit.git}"
   ref="$(tr -d '[:space:]' < "$here/theme-version.txt" 2>/dev/null || true)"
   ref="${ref:-main}"
   if [[ ! -d "$theme/.git" ]]; then

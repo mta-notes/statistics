@@ -1,10 +1,10 @@
 // מייבא את content/ מכספת Obsidian של הקורס. הסקריפט עצמו משותף לכל הקורסים ונמצא בבסיס
-// (quartz-hebrew, scripts/import-notes.mjs, וההסבר המלא בראשו); מה שמיוחד לקורס כתוב
+// (course-kit, scripts/import-notes.mjs, וההסבר המלא בראשו); מה שמיוחד לקורס כתוב
 // ב-import.config.mjs.
 //
 //   node scripts/import-notes.mjs [תיקיית הכספת]
 //
-// כמו build.sh: עם THEME_DIR=../quartz-hebrew משתמשים בעותק המקומי של הבסיס כמו שהוא,
+// כמו build.sh: עם THEME_DIR=../course-kit משתמשים בעותק המקומי של הבסיס כמו שהוא,
 // ובלעדיו הבסיס נמשך ל-.theme/ בענף או בתג שב-theme-version.txt.
 
 import { spawnSync } from "node:child_process"
@@ -17,7 +17,7 @@ const git = (...args) => spawnSync("git", args, { stdio: "inherit" }).status ===
 
 function fetchTheme() {
   const theme = join(course, ".theme")
-  const repo = process.env.THEME_REPO || "https://github.com/mta-notes/quartz-hebrew.git"
+  const repo = process.env.THEME_REPO || "https://github.com/mta-notes/course-kit.git"
   const version = join(course, "theme-version.txt")
   const ref = (existsSync(version) && readFileSync(version, "utf8").trim()) || "main"
   if (!existsSync(join(theme, ".git"))) {

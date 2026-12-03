@@ -15,4 +15,4 @@ permissions:
 
 jobs:
   site:
-    uses: mta-notes/quartz-hebrew/.github/workflows/build-course.yml@main
+    uses: mta-notes/course-kit/.github/workflows/build-course.yml@main
