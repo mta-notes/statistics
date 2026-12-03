@@ -1,0 +1,16 @@
+{
+  "textFontFamily": "Ploni ML v2 AAA",
+  "enabledCssSnippets": [
+    "obsidian-formatting",
+    "obsidian-formatting-v2",
+    "table",
+    "דף נוסחאות",
+    "final"
+  ],
+  "cssTheme": "",
+  "theme": "system",
+  "showRibbon": false,
+  "showViewHeader": true,
+  "monospaceFontFamily": "JetBrains Mono",
+  "interfaceFontFamily": "Ploni ML v2 AAA"
+}

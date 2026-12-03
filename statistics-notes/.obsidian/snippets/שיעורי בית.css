@@ -1,0 +1,175 @@
+/* ================================================
+   כל הכללים כאן חלים רק על קבצים עם:
+   ---
+   cssclasses: hw
+   ---
+   ================================================ */
+
+/* ================================================
+   1. משקלי כותרות וטקסט מודגש (מסך + PDF)
+   ================================================ */
+
+/* H1 – Black (900) */
+.hw h1,
+.hw .cm-header-1 {
+  font-weight: 900 !important;
+}
+
+/* H2 – Bold (700) */
+.hw h2,
+.hw .cm-header-2 {
+  font-weight: 700 !important;
+}
+
+/* H4 + טקסט מודגש – Medium (500) */
+.hw h4,
+.hw .cm-header-4,
+.hw strong,
+.hw .cm-strong {
+  font-weight: 500 !important;
+}
+
+/* ==================================================
+   2. H2 – רקע אפור לאורך השורה + רווח גדול מעל
+   ================================================== */
+
+/* מסך (קריאה / preview) */
+.hw h2 {
+  background-color: #e0e0e0;
+  display: block;
+  padding: 0.2em 0.4em;
+  margin-top: 2.4em;      /* הרבה רווח מעל */
+  margin-bottom: 0.6em;
+}
+
+/* אופציונלי: רווח גדול מעל H2 גם בעורך */
+.markdown-source-view.mod-cm6.hw .cm-header-2 {
+  margin-top: 2.4em !important;
+}
+
+/* ==================================================
+   3. H4 – קטן יותר, אפור בהיר, רווח מעל
+   ================================================== */
+
+.hw h4,
+.hw .cm-header-4 {
+  font-size: 0.9em !important;
+  color: #999999 !important;  /* אפור בהיר */
+  margin-top: 2em !important;
+}
+
+/* ================================================
+   4. H1 – גדול יותר + רווח גדול מעל (מסך)
+   ================================================ */
+
+.hw h1,
+.hw .cm-header-1 {
+  font-size: 2.2em !important;
+  margin-top: 3em !important;
+}
+
+/* ================================================
+   5. PDF
+   ================================================ */
+
+@media print {
+  /* H1 – שבירת עמוד + יישור מרכזי */
+  .hw h1 {
+    font-size: 2em !important;
+    margin-top: 2em !important;
+    margin-bottom: 1.5em !important;
+    text-align: center !important;
+    page-break-before: always !important;
+    break-before: page !important;
+    font-weight: 900 !important;
+  }
+
+  .hw h2 {
+    font-weight: 700 !important;
+    background-color: #e0e0e0 !important;
+    display: block;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    padding: 0.2em 0.4em;
+    margin-top: 2.4em !important;
+    margin-bottom: 0.6em !important;
+  }
+
+  .hw h4 {
+    font-size: 0.9em !important;
+    color: #999999 !important;
+    margin-top: 2em !important;
+  }
+
+  .hw h4,
+  .hw strong {
+    font-weight: 500 !important;
+  }
+
+  /* מתאים משוואות ארוכות לרוחב הדף על ידי הקטנתן */
+  .hw mjx-container[display="true"] {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  .hw mjx-container[display="true"] > svg {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+}
+
+/* ================================================
+   6. נוסחאות – כיוון LTR בתוך טקסט עברי
+   ================================================ */
+
+.hw mjx-container {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+}
+
+/* ================================================
+   7. תרשימי Mermaid – כמו בדף הנוסחאות
+   ================================================ */
+
+/* לא חותכים תרשים בין שני עמודים ב־PDF */
+.hw div:has(> .mermaid) {
+  break-inside: avoid;
+}
+
+/* מקטינים כשצריך, אבל לא מגדילים מעבר לגודל הטבעי של התרשים */
+.hw .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Mermaid מודד את גודל כל תיבה לפני שהתרשים נכנס לפתק.
+   כאן מוודאים שבתוך הפתק הטקסט מעוצב בדיוק כמו בזמן המדידה,
+   אחרת שורה נשברת מוקדם, והחלק שנשבר מוסתר מתחת לתיבה. */
+.hw .mermaid foreignObject {
+  overflow: visible;
+}
+
+.hw .mermaid foreignObject :is(div, span, p) {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+}
+
+.hw .mermaid foreignObject :is(span, p) {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: inherit !important;
+  white-space: inherit !important;
+  text-align: center !important;
+  unicode-bidi: normal !important;
+}
+
+/* אופציונלי: למתוח כל תרשים לכל רוחב הדף (להפעלה – להוריד את סימני ההערה).
+   תרשים קטן יימתח, והטקסט שבו יגדל באותו יחס.
+.hw .mermaid svg {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+*/

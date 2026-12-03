@@ -1,0 +1,377 @@
+@font-face {
+  font-family: "MathHebrew";
+  src: local("NarkissText-Regular8pt"),
+       local("Narkiss Text Regular 8pt");
+  unicode-range: U+0590-05FF, U+FB1D-FB4F;
+}
+
+mjx-container mjx-utext {
+  font-family: "MathHebrew", serif !important;
+}
+
+/* משוואות מרונדרות — תמיד LTR (סוגריים לא מתהפכים) */
+.math, .katex, .katex-display, mjx-container {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+}
+
+/* עורך: רק יישור לימין, בלי לשנות כיווניות — כדי שהלחיצות יעבדו */
+.markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-codeblock):not(.HyperMD-codeblock-begin):not(.HyperMD-codeblock-end) {
+  text-align: right !important;
+}
+/* תצוגת קריאה: RTL מלא, גם לשורות שמתחילות באנגלית/מתמטיקה */
+:where(.markdown-rendered),
+:where(.markdown-rendered) :where(p, li, h1, h2, h3, h4, h5, h6) {
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+/* תצוגת קריאה: קוד נשאר LTR */
+:where(.markdown-rendered) :where(pre, pre code, code) {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate !important;
+}
+
+/* עורך: כל שורה RTL, גם אם מתחילה במתמטיקה/אנגלית.
+   רק ברמת השורה — בלי unicode-bidi על span-ים, כדי שהלחיצות יעבדו */
+.markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-codeblock):not(.HyperMD-codeblock-begin):not(.HyperMD-codeblock-end) {
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+@media print {
+
+  /* -----------------------------------------------------------------
+     1. RTL — Base direction for all content
+     ----------------------------------------------------------------- */
+
+  .markdown-reading-view .markdown-rendered,
+  .markdown-preview-view .markdown-rendered,
+  p, li, h1, h2, h3, h4, h5, h6 {
+    direction: rtl !important;
+    text-align: right !important;
+  }
+
+
+  /* -----------------------------------------------------------------
+     2. Code — Force LTR for blocks and inline snippets
+     ----------------------------------------------------------------- */
+
+  .markdown-rendered pre,
+  pre {
+    direction: ltr !important;
+    text-align: left !important;
+    display: block !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    unicode-bidi: isolate;
+  }
+
+  .markdown-rendered pre code,
+  pre code {
+    direction: ltr !important;
+    text-align: left !important;
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    unicode-bidi: isolate;
+  }
+
+  /* Inline code `like this` */
+  .markdown-rendered :not(pre) > code,
+  :not(pre) > code {
+    direction: ltr !important;
+    text-align: left !important;
+    display: inline-block !important;
+    width: auto !important;
+    unicode-bidi: isolate;
+    padding: 0 4px !important;
+  }
+
+
+  /* -----------------------------------------------------------------
+     3. Math / KaTeX / MathJax — Always LTR, block math centered
+     ----------------------------------------------------------------- */
+
+  .math, .katex, .katex-display, mjx-container {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+  }
+
+  /* העטיפה החיצונית של $$...$$ — בלוק ברוחב השורה, ממורכז */
+  .math.math-block,
+  .katex-display {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 1.4em !important;
+    padding: 0.2em 0 !important; /* מרווח קל למניעת חיתוך נוסחאות גבוהות */
+    text-align: center !important;
+    overflow: visible !important;
+  }
+
+  /* המשוואה עצמה — ממורכזת בתוך העטיפה */
+  mjx-container[display="true"],
+  .katex-display > .katex {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    text-align: center !important;
+  }
+
+  /* Inline math — never split across lines; wrap whole formula to next line */
+  .math.math-inline,
+  mjx-container:not([display="true"]),
+  .katex:not(.katex-display .katex) {
+    display: inline-block !important;
+    white-space: nowrap !important;
+  }
+
+
+  /* -----------------------------------------------------------------
+     4. Typography — Headings, paragraphs, lists, emphasis
+     ----------------------------------------------------------------- */
+
+  h1 {
+    text-align: center !important;
+  }
+
+  h2 {
+    margin-top: 1.5em;
+  }
+
+  h4 {
+    color: var(--text-muted, #737373) !important;
+    font-weight: 600;
+  }
+
+  /* Space between paragraphs */
+  .markdown-reading-view p,
+  .markdown-preview-view p {
+    margin-bottom: 1.4em;
+  }
+
+  /* Space between items in numbered lists */
+  ol li + li {
+    margin-top: 0.6em;
+  }
+
+  /* Bold uses medium weight instead of heavy */
+  strong {
+    font-weight: 500;
+  }
+
+
+  /* -----------------------------------------------------------------
+     5. Images and SVG — Full width, centered
+     ----------------------------------------------------------------- */
+
+  .markdown-reading-view img[src$=".svg"],
+  .markdown-preview-view img[src$=".svg"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* מעטפת של תמונה מוטמעת — שתתנהג כבלוק כדי לאפשר מרכוז */
+  .markdown-reading-view .image-embed,
+  .markdown-preview-view .image-embed {
+    display: block !important;
+  }
+
+  /* תמונות (חוץ מ-SVG שנשאר ברוחב מלא) — ממורכזות */
+  .markdown-reading-view img:not([src$=".svg"]),
+  .markdown-preview-view img:not([src$=".svg"]) {
+    display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    max-width: 100% !important;
+    height: auto;
+  }
+
+
+  /* -----------------------------------------------------------------
+     6. Title slide — Centered cover page component
+     ----------------------------------------------------------------- */
+
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+
+  .title-slide {
+    display: flex;
+    flex-direction: column;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 85vh;
+  }
+
+  .title-slide .subtitle {
+    font-size: 2.5em;
+    font-weight: normal;
+    color: var(--text-muted);
+    margin: 0;
+    text-align: center !important;
+  }
+
+  .title-slide .title {
+    font-size: 4.5em;
+    font-weight: bold;
+    color: var(--text-normal);
+    margin: 0.2em 0 0 0;
+    text-align: center !important;
+  }
+
+
+  /* -----------------------------------------------------------------
+     7. Page layout — breaks, margins, overflow
+     ----------------------------------------------------------------- */
+
+  /* Page margins — 1 inch on all sides */
+  @page {
+    margin: 2.54cm;
+  }
+
+  /* כותרת # (h1) תמיד תתחיל עמוד חדש */
+  h1 {
+    break-before: page !important;
+    page-break-before: always !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .markdown-rendered div:has(> h2) {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+  .markdown-rendered div:has(> h1) + div:has(> h2) {
+    break-before: avoid !important;
+    page-break-before: avoid !important;
+  }
+
+  /* Keep other headings intact and stick to the next element */
+  h2, h3, h4, h5, h6 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  h2 + *, h2 + p {
+    break-before: avoid !important;
+    page-break-before: avoid !important;
+  }
+
+  /* מניעת פיצול Callout (תיבות טקסט) בין שני עמודים */
+  .callout {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* אין פסי גלילה בהדפסה — לא ב-callout ולא במתמטיקה */
+  .callout,
+  .callout-content,
+  .math.math-block,
+  .katex-display,
+  .katex-display > .katex,
+  mjx-container[display="true"] {
+    overflow: visible !important;
+  }
+
+  /* Paragraphs and list items — prevent single stray lines */
+  p, li {
+    orphans: 3 !important;
+    widows: 3 !important;
+  }
+
+  /* SVG — full width */
+  img[src$=".svg"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Block math — never split */
+  .math.math-block,
+  .katex-display {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Hide empty paragraphs */
+  p:empty {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 0 !important;
+    line-height: 0 !important;
+  }
+
+  /* Fix margins around math blocks */
+  p:has(+ .math.math-block),
+  p:has(+ mjx-container[display="true"]) {
+    margin-bottom: 0 !important;
+  }
+
+  /* Manual page break */
+  .page-break {
+    break-before: page !important;
+    page-break-before: always !important;
+    height: 0;
+    display: block;
+  }
+
+  /* כותרת לא תישאר לבד בתחתית עמוד — על העטיפה של אובסידיאן */
+  .markdown-rendered div:has(> h1),
+  .markdown-rendered div:has(> h2),
+  .markdown-rendered div:has(> h3),
+  .markdown-rendered div:has(> h4),
+  .markdown-rendered div:has(> h5),
+  .markdown-rendered div:has(> h6) {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  /* בלי מילה בודדת בשורה האחרונה של פסקה */
+  p, li {
+    text-wrap: pretty;
+  }
+
+  /* כותרת שנשברת לשתי שורות — שורות מאוזנות, בלי מילה יתומה */
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+  }
+
+
+  /* -----------------------------------------------------------------
+     8. Custom Tables (from table.css)
+     ----------------------------------------------------------------- */
+
+  .stats-table td.check-mark {
+    text-align: center !important;
+    vertical-align: middle !important;
+    color: #16a34a;
+    font-weight: bold;
+    font-size: 18px;
+  }
+
+  .stats-table td.check-mark.muted {
+    color: var(--text-faint, #a3a3a3);
+  }
+}

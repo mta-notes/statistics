@@ -1,0 +1,9 @@
+/* .obsidian/snippets/formula-sheet.css */
+@media print {
+
+/* איפוס שולי הדף החיצוניים ל-0 */
+  @page {
+    margin: 0;
+  }
+
+}

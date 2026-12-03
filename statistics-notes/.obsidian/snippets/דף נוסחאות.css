@@ -1,0 +1,373 @@
+/* =====================================================================
+   formula-sheet — דף נוסחאות קומפקטי לאובסידיאן
+   בראש הקובץ:
+   ---
+   cssclasses:
+     - formula-sheet
+   ---
+   על המסך: טקסט קטן וצפוף, טור אחד.
+   בייצוא ל־PDF / הדפסה: 2 טורים, טקסט קטן עוד יותר.
+   כל כותרת # ב־PDF פורסת על כל הרוחב: שני הטורים שמעליה מתאזנים,
+   ושני הטורים שמתחתיה שייכים לה.
+   ===================================================================== */
+
+
+/* ---------- 1. ערכים שקל לשנות ---------- */
+
+.formula-sheet {
+  --fs-screen: 13px;        /* גודל טקסט על המסך */
+  --fs-print: 8.5pt;        /* גודל טקסט ב־PDF */
+  --fs-cols: 2;             /* מספר טורים ב־PDF */
+  --fs-accent: #1f4e79;     /* כותרות */
+  --fs-step: #2980b9;       /* שלבי אלגוריתם */
+  --fs-warn: #d35400;       /* שימו לב */
+  --fs-rule: #b8c0ca;       /* קו בין הטורים */
+
+  /* משתנים של אובסידיאן */
+  --font-text-size: var(--fs-screen);
+  --line-height-normal: 1.32;
+  --p-spacing: 0.25em;
+  --heading-spacing: 0.45em;
+  --list-indent: 1.3em;
+  --list-spacing: 0;
+  --h1-size: 1.5em;
+  --h2-size: 1.2em;
+  --h3-size: 1.07em;
+  --h4-size: 1em;
+  --h5-size: 0.95em;
+  --h6-size: 0.92em;
+
+  /* טבלאות — אותו גודל טקסט כמו שאר הדף, בלי רוחב מינימלי לעמודה */
+  --table-text-size: var(--font-text-size);
+  --table-header-size: var(--font-text-size);
+  --table-column-min-width: 0;
+}
+
+.markdown-preview-view.formula-sheet {
+  direction: rtl;
+  font-size: var(--font-text-size);
+  line-height: var(--line-height-normal);
+}
+
+
+/* ---------- 2. פסקאות ורשימות ---------- */
+
+.formula-sheet p {
+  margin-block: var(--p-spacing) !important;
+  orphans: 2;
+  widows: 2;
+}
+
+.formula-sheet :is(ul, ol) {
+  margin-block: 0.1em !important;
+  padding-inline-start: 1.25em;
+}
+
+.formula-sheet li,
+.formula-sheet li > p {
+  margin-block: 0 !important;
+}
+
+.formula-sheet hr {
+  margin: 0.3em 0 !important;
+}
+
+
+/* ---------- 3. כותרות ---------- */
+
+.formula-sheet :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0.45em 0 0.12em !important;
+  line-height: 1.2 !important;
+  break-after: avoid;
+}
+
+/* כותרת # — על כל הרוחב */
+.formula-sheet h1 {
+  margin-top: 0 !important;
+  text-align: center;
+  color: var(--fs-accent) !important;
+  border-bottom: 2px solid var(--fs-accent);
+  padding-bottom: 0.1em;
+}
+
+/* כותרת # שאינה הראשונה — רווח מהטורים שמעליה */
+.formula-sheet .el-h1 ~ .el-h1 > h1 {
+  margin-top: 0.8em !important;
+}
+
+/* פרק / מבחן (❶ … ❿) — פס צבעוני */
+.formula-sheet h2 {
+  margin-top: 0.7em !important;
+  padding: 0.12em 0.45em;
+  border-radius: 3px;
+  background: var(--fs-accent);
+  color: #fff !important;
+}
+
+/* תת־נושא (עוצמה, רווח סמך, אלגוריתם …) */
+.formula-sheet h3 {
+  color: var(--fs-accent) !important;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+}
+
+.formula-sheet h4 {
+  color: var(--fs-accent) !important;
+}
+
+/* שלב באלגוריתם (#####) — תגית עם פס בצד */
+.formula-sheet h5 {
+  margin: 0.4em 0 0.1em !important;
+  padding: 0.06em 0.4em;
+  border-inline-start: 3px solid var(--fs-step);
+  border-radius: 2px;
+  background: rgba(41, 128, 185, 0.14);
+  color: var(--text-normal) !important;
+  font-weight: 700;
+}
+
+/* כרטיס "מתי / תנאי / נתונים / דרכים" — הפסקה שאחרי כותרת מבחן */
+.formula-sheet .el-h2 + .el-p > p,
+.formula-sheet h2 + p {
+  padding: 0.2em 0.45em;
+  border: 1px solid rgba(46, 134, 193, 0.4);
+  border-radius: 3px;
+  background: rgba(46, 134, 193, 0.07);
+}
+
+
+/* ---------- 4. נוסחאות ---------- */
+
+.formula-sheet .math-block {
+  margin: 0.1em 0 !important;
+  padding: 0 !important;
+  break-inside: avoid;
+}
+
+.formula-sheet mjx-container[display="true"] {
+  margin: 0.1em 0 !important;
+}
+
+
+/* ---------- 5. טבלאות ---------- */
+
+/* הטבלה תמיד צמודה לימין, והעמודה הראשונה היא הימנית */
+.formula-sheet :is(.el-table, .table-wrapper) {
+  direction: rtl !important;
+}
+
+.formula-sheet table {
+  direction: rtl !important;
+}
+
+/* טקסט התאים לימין (עמודה שסומנה במפורש, למשל :---:, שומרת על היישור שלה) */
+.formula-sheet :is(th, td) {
+  direction: rtl !important;
+}
+
+.formula-sheet :is(th, td):not([align]):not([style*="text-align"]) {
+  text-align: right !important;
+}
+
+/* רוחב הטבלה לפי התוכן בלבד, וגודל הטקסט כמו שאר הדף */
+.formula-sheet table {
+  width: auto !important;
+  max-width: 100%;
+  table-layout: auto !important;
+  margin: 0.2em 0 0.2em auto !important;   /* ימין 0, שמאל auto */
+  border-collapse: collapse;
+  font-size: 1em !important;
+  break-inside: avoid;
+}
+
+.formula-sheet :is(th, td) {
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0.08em 0.3em !important;
+  border: 1px solid rgba(127, 127, 127, 0.45) !important;
+  font-size: inherit !important;
+  line-height: 1.2;
+}
+
+.formula-sheet th {
+  background: rgba(31, 78, 121, 0.13) !important;
+  font-weight: 700;
+}
+
+.formula-sheet tr:nth-child(even) td {
+  background: rgba(127, 127, 127, 0.06);
+}
+
+
+/* ---------- 6. שימו לב (אם הוא מוצג כ־callout) ---------- */
+
+.formula-sheet .callout {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  margin: 0.2em 0 !important;
+  padding: 0.15em 0.4em !important;
+  border-inline-start: 3px solid rgb(var(--callout-color));
+  border-radius: 3px;
+  break-inside: avoid;
+}
+
+.formula-sheet .callout[data-callout="שימו לב"],
+.formula-sheet .callout[data-callout="שים לב"] {
+  --callout-color: 211, 84, 0;
+}
+
+.formula-sheet .callout-title {
+  flex: none;
+  gap: 0.2em;
+  padding: 0 !important;
+  font-size: 0.95em;
+  white-space: nowrap;
+}
+
+.formula-sheet .callout-icon,
+.formula-sheet .callout-fold {
+  display: none;
+}
+
+.formula-sheet .callout-content {
+  flex: 1;
+  min-width: 0;
+  padding: 0 !important;
+}
+
+.formula-sheet .callout-content > * {
+  margin-block: 0 !important;
+}
+
+
+/* ---------- 7. התרשים (Mermaid) ---------- */
+
+.formula-sheet div:has(> .mermaid) {
+  break-inside: avoid;
+}
+
+/* מקטינים כשצריך, אבל לא מגדילים מעבר לגודל הטבעי של התרשים */
+.formula-sheet .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Mermaid מודד את גודל כל תיבה לפני שהתרשים נכנס לפתק.
+   כאן מוודאים שבתוך הפתק הטקסט מעוצב בדיוק כמו בזמן המדידה,
+   אחרת שורה נשברת מוקדם, והחלק שנשבר מוסתר מתחת לתיבה. */
+.formula-sheet .mermaid foreignObject {
+  overflow: visible;
+}
+
+.formula-sheet .mermaid foreignObject :is(div, span, p) {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+}
+
+.formula-sheet .mermaid foreignObject :is(span, p) {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: inherit !important;
+  white-space: inherit !important;
+  text-align: center !important;
+  unicode-bidi: normal !important;
+}
+
+
+/* ---------- 8. עריכה (Live Preview) — אותה הדגשה לכותרות ---------- */
+
+.markdown-source-view.formula-sheet .HyperMD-header-2 {
+  border-radius: 3px;
+  background: rgba(31, 78, 121, 0.15);
+}
+
+.markdown-source-view.formula-sheet .HyperMD-header-5 {
+  border-inline-start: 3px solid var(--fs-step);
+  background: rgba(41, 128, 185, 0.14);
+}
+
+
+/* ---------- 9. ייצוא ל־PDF והדפסה ---------- */
+
+@page {
+  size: A4;
+  margin: 8mm;
+}
+
+@media print {
+  .formula-sheet {
+    --font-text-size: var(--fs-print);
+    font-size: var(--fs-print) !important;
+    height: auto !important;
+    overflow: visible !important;
+    column-count: var(--fs-cols);
+    column-gap: 5mm;
+    column-rule: 0.5pt solid var(--fs-rule);
+    column-fill: balance;     /* הטורים שלפני כל כותרת # באותו גובה */
+  }
+
+  .formula-sheet,
+  .formula-sheet * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* כל כותרת # (וכותרת הקובץ) על כל הרוחב, בלי עמוד חדש:
+     הטורים שמעליה נסגרים ומתאזנים, ושני טורים חדשים נפתחים מתחתיה */
+  .formula-sheet.formula-sheet :is(.el-h1, h1, div:has(> h1), .mod-header, .inline-title) {
+    column-span: all !important;
+  }
+
+  /* כותרת # לא פותחת עמוד חדש — גם אם CSS אחר (ערכת נושא / סניפט) מנסה */
+  .formula-sheet.formula-sheet :is(.el-h1, h1, div:has(> h1)) {
+    break-before: auto !important;
+    page-break-before: auto !important;
+  }
+
+  /* גם קו מפריד (---) לא פותח עמוד חדש */
+  .formula-sheet.formula-sheet :is(hr, .el-hr) {
+    break-before: auto !important;
+    break-after: auto !important;
+    page-break-before: auto !important;
+    page-break-after: auto !important;
+  }
+
+  /* לא מדפיסים את המאפיינים (ה־YAML בראש הקובץ) ואת התחתית */
+  .formula-sheet :is(
+    .mod-frontmatter,
+    pre.frontmatter,
+    .frontmatter,
+    .frontmatter-container,
+    .metadata-container,
+    .mod-footer,
+    .embedded-backlinks
+  ) {
+    display: none !important;
+  }
+
+  /* כותרת לא נשארת לבד בתחתית טור */
+  .formula-sheet :is(.el-h1, .el-h2, .el-h3, .el-h4, .el-h5) {
+    break-after: avoid;
+  }
+
+  /* לא חותכים טבלה, רשימה או נוסחה באמצע */
+  .formula-sheet :is(.el-table, .el-ol, .el-ul, .math-block, .callout, table) {
+    break-inside: avoid;
+  }
+
+  /* שורת הקדמה לא נפרדת מהנוסחה שאחריה */
+  .formula-sheet .el-p:has(+ div .math-block) {
+    break-after: avoid;
+  }
+
+  /* התרשים וכותרתו: על כל הרוחב, בלי עמוד חדש */
+  .formula-sheet.formula-sheet :is(div:has(+ div > .mermaid), div:has(> .mermaid)) {
+    column-span: all !important;
+    break-before: auto !important;
+    page-break-before: auto !important;
+  }
+}
