@@ -1,0 +1,9 @@
+{
+  "autoSaveInterval": 10,
+  "autoBackupAfterFileChange": true,
+  "autoPullOnBoot": true,
+  "limitToVault": true,
+  "autoCommitMessage": "Update the notes ({{date}})",
+  "commitMessage": "Update the notes ({{date}})",
+  "disablePopupsForNoChanges": true
+}
